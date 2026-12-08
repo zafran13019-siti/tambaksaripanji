@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudVault Pro — Portal File</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .drag-active { border-color: var(--accent-hex) !important; background-color: var(--accent-soft) !important; }
+    .accent-bg { background-color: var(--accent-hex); }
+    .accent-bg:hover { filter: brightness(0.92); }
+    .accent-text { color: var(--accent-hex); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100">
+
+  <!-- NAVBAR GLASSMORPHISM -->
+  <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl accent-bg flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="navSiteTitle" class="text-base sm:text-lg font-extrabold text-slate-900 truncate tracking-tight">CloudVault Pro</h1>
+          <p id="navSiteSubtitle" class="text-[11px] sm:text-xs text-slate-500 truncate hidden sm:block">Portal Penyimpanan & Distribusi Dokumen Terpusat</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Tombol Pengaturan Tampilan (Khusus Admin) -->
+        <button id="btnAdminSettings" onclick="openSettingsModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Kontrol Web</span>
+        </button>
+
+        <button id="btnAdminLogin" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Admin</span>
+        </button>
+
+        <button id="btnAdminLogout" onclick="logoutAdmin()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- STATS RINGKAS -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Total File</p>
+        <p id="statTotalFiles" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">-</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Total Kapasitas</p>
+        <p id="statTotalSize" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">-</p>
+      </div>
+      <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Status Upload Publik</p>
+          <p id="statUploadStatus" class="text-sm sm:text-base font-bold text-emerald-600 mt-1">Terbuka</p>
+        </div>
+        <span id="statStatusDot" class="w-3 h-3 rounded-full bg-emerald-500"></span>
+      </div>
+    </section>
+
+    <!-- UPLOAD CARD -->
+    <section id="uploadSection" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Upload File Baru</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Tersimpan otomatis ke Google Drive (maks. 20 MB per file).</p>
+        </div>
+        <span id="adminModeIndicator" class="hidden self-start sm:self-auto items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Mode Admin Aktif
+        </span>
+      </div>
+
+      <!-- Pesan jika upload publik dikunci -->
+      <div id="uploadLockedNotice" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
+        Upload file untuk publik saat ini sedang dinonaktifkan oleh Admin. Silakan login sebagai Admin untuk mengunggah file.
+      </div>
+
+      <!-- Dropzone -->
+      <div id="dropZoneWrapper">
+        <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="cursor-pointer border-2 border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-50/70 rounded-xl p-6 sm:p-9 text-center transition">
+          <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(this.files[0])" />
+          <div class="w-12 h-12 rounded-2xl accent-soft-bg accent-text flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-700">Klik untuk memilih file atau seret ke sini</p>
+          <p class="text-xs text-slate-400 mt-1">PDF, Word, Excel, Gambar, Presentasi, ZIP, dll.</p>
+        </div>
+
+        <!-- Preview File Terpilih -->
+        <div id="selectedFileBox" class="hidden mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 animate-fade-up">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p id="selectedFileName" class="text-sm font-bold text-slate-800 truncate"></p>
+              <p id="selectedFileSize" class="text-xs text-slate-500"></p>
+            </div>
+            <button onclick="clearSelectedFile()" class="text-xs font-semibold text-slate-400 hover:text-rose-600 shrink-0">Batal</button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="customNameInput" placeholder="Ubah nama file sebelum upload (opsional)" class="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400" />
+            <button id="btnUpload" onclick="uploadSelectedFile()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold accent-bg text-white disabled:opacity-50 transition shadow-sm shrink-0">
+              <svg id="uploadSpinner" class="hidden animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+              </svg>
+              <span id="uploadBtnText">Upload Sekarang</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAFTAR FILE -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Arsip File</h2>
+          <span id="fileCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">0</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-72">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="searchInput" oninput="renderFiles()" placeholder="Cari nama file..." class="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-slate-300" />
+          </div>
+          <button onclick="loadFiles()" title="Refresh" class="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div id="loadingState" class="p-12 text-center">
+        <div class="animate-spin w-7 h-7 border-2 border-slate-800 border-t-transparent rounded-full mx-auto mb-3"></div>
+        <p class="text-sm text-slate-500">Menyinkronkan data dari Google Drive...</p>
+      </div>
+
+      <!-- Empty -->
+      <div id="emptyState" class="hidden p-12 text-center">
+        <p class="text-sm font-semibold text-slate-600">Belum ada file yang tersedia.</p>
+        <p class="text-xs text-slate-400 mt-1">Upload file pertama Anda melalui formulir di atas.</p>
+      </div>
+
+      <!-- Desktop Table -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200/80">
+              <th class="py-3.5 px-6 font-semibold">Nama File</th>
+              <th class="py-3.5 px-4 font-semibold">Tanggal Upload</th>
+              <th class="py-3.5 px-4 font-semibold">Ukuran</th>
+              <th class="py-3.5 px-6 font-semibold text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Cards -->
+      <div id="mobileListWrapper" class="md:hidden divide-y divide-slate-100"></div>
+    </section>
+  </main>
+
+  <footer id="footerText" class="py-6 text-center text-xs text-slate-400">
+    CloudVault Pro &bull; Tersinkronisasi dengan Google Drive
+  </footer>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-up">
+      <h3 class="text-lg font-bold text-slate-900">Akses Admin</h3>
+      <p class="text-xs text-slate-500 mt-1">Masuk untuk mengelola file, tampilan, dan izin upload website.</p>
+      <div class="mt-4">
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password Admin</label>
+        <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') submitAdminLogin()" placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400" />
+        <p id="loginError" class="hidden text-xs text-rose-600 mt-1.5">Password salah.</p>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('loginModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+        <button id="btnSubmitLogin" onclick="submitAdminLogin()" class="px-4 py-2 rounded-xl text-sm font-semibold accent-bg text-white">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT NAMA FILE -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <h3 class="text-lg font-bold text-slate-900">Edit Nama File</h3>
+      <input type="hidden" id="editFileId" />
+      <div class="mt-4">
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama File Baru</label>
+        <input type="text" id="editFileNameInput" onkeydown="if(event.key==='Enter') submitEditFile()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400" />
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('editModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+        <button id="btnSubmitEdit" onclick="submitEditFile()" class="px-4 py-2 rounded-xl text-sm font-semibold accent-bg text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONTROL TAMPILAN & FITUR (KHUSUS ADMIN) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fade-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Kontrol Tampilan & Fitur</h3>
+          <p class="text-xs text-slate-500">Perubahan berlaku langsung untuk semua pengunjung website.</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Website</label>
+          <input type="text" id="setSiteTitle" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Subjudul / Deskripsi Singkat</label>
+          <input type="text" id="setSiteSubtitle" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Warna Tema Utama</label>
+          <select id="setThemeColor" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+            <option value="indigo">Indigo (Modern Corporate)</option>
+            <option value="blue">Ocean Blue (Profesional)</option>
+            <option value="emerald">Emerald Green (Elegan)</option>
+            <option value="slate">Dark Slate (Minimalis)</option>
+            <option value="rose">Crimson Rose (Tegas)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Teks Footer</label>
+          <input type="text" id="setFooterText" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl" />
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <p class="text-sm font-semibold text-slate-800">Izinkan Upload Publik</p>
+            <p class="text-xs text-slate-500">Jika dimatikan, hanya Admin yang bisa mengupload file.</p>
+          </div>
+          <input type="checkbox" id="setAllowPublicUpload" class="w-5 h-5 accent-slate-900 cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+        <button id="btnSaveSettings" onclick="saveSiteSettings()" class="px-5 py-2 rounded-xl text-sm font-semibold accent-bg text-white">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-xs px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white"></div>
+
+  <script>
+    // ========================================================
+    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
+    // ========================================================
+    const API_URL = 'GANTI_DENGAN_URL_WEB_APP_APPS_SCRIPT_ANDA';
+
+    const THEMES = {
+      indigo:  { hex: '#4f46e5', soft: '#eef2ff' },
+      blue:    { hex: '#2563eb', soft: '#eff6ff' },
+      emerald: { hex: '#059669', soft: '#ecfdf5' },
+      slate:   { hex: '#0f172a', soft: '#f1f5f9' },
+      rose:    { hex: '#e11d48', soft: '#fff1f2' }
+    };
+
+    let allFiles = [];
+    let currentSettings = {
+      siteTitle: 'CloudVault Pro',
+      siteSubtitle: 'Portal Penyimpanan & Distribusi Dokumen Terpusat',
+      themeColor: 'indigo',
+      allowPublicUpload: true,
+      footerText: 'CloudVault Pro • Tersinkronisasi dengan Google Drive'
+    };
+    let selectedFile = null;
+    let isAdmin = false;
+    let adminPassCache = '';
+
+    window.onload = function() {
+      applySettings(currentSettings);
+      setupDragAndDrop();
+      loadFiles();
+    };
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function loadFiles() {
+      document.getElementById('loadingState').classList.remove('hidden');
+      document.getElementById('emptyState').classList.add('hidden');
+
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        document.getElementById('loadingState').classList.add('hidden');
+
+        if (json.success) {
+          allFiles = json.data || [];
+          if (json.settings) {
+            currentSettings = json.settings;
+            applySettings(currentSettings);
+          }
+          if (json.stats) {
+            document.getElementById('statTotalFiles').textContent = json.stats.totalFiles;
+            document.getElementById('statTotalSize').textContent = json.stats.totalSize;
+          }
+          renderFiles();
+        } else {
+          showToast(json.message || 'Gagal memuat data.', 'error');
+        }
+      } catch (err) {
+        document.getElementById('loadingState').classList.add('hidden');
+        showToast('Gagal terhubung ke server Google Apps Script.', 'error');
+      }
+    }
+
+    function applySettings(s) {
+      document.title = s.siteTitle;
+      document.getElementById('navSiteTitle').textContent = s.siteTitle;
+      document.getElementById('navSiteSubtitle').textContent = s.siteSubtitle;
+      document.getElementById('footerText').textContent = s.footerText;
+
+      const theme = THEMES[s.themeColor] || THEMES.indigo;
+      document.documentElement.style.setProperty('--accent-hex', theme.hex);
+      document.documentElement.style.setProperty('--accent-soft', theme.soft);
+
+      const statusEl = document.getElementById('statUploadStatus');
+      const dotEl = document.getElementById('statStatusDot');
+      const canUpload = s.allowPublicUpload || isAdmin;
+
+      if (s.allowPublicUpload) {
+        statusEl.textContent = 'Terbuka';
+        statusEl.className = 'text-sm sm:text-base font-bold text-emerald-600 mt-1';
+        dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500';
+      } else {
+        statusEl.textContent = 'Khusus Admin';
+        statusEl.className = 'text-sm sm:text-base font-bold text-amber-600 mt-1';
+        dotEl.className = 'w-3 h-3 rounded-full bg-amber-500';
+      }
+
+      document.getElementById('dropZoneWrapper').classList.toggle('hidden', !canUpload);
+      document.getElementById('uploadLockedNotice').classList.toggle('hidden', canUpload);
+    }
+
+    function setupDragAndDrop() {
+      const dz = document.getElementById('dropZone');
+      ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('drag-active'); }));
+      ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('drag-active'); }));
+      dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]); });
+    }
+
+    function handleFileSelect(file) {
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) {
+        showToast('Ukuran file melebihi batas 20 MB.', 'error');
+        return;
+      }
+      selectedFile = file;
+      document.getElementById('selectedFileName').textContent = file.name;
+      document.getElementById('selectedFileSize').textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+      document.getElementById('customNameInput').value = file.name;
+      document.getElementById('selectedFileBox').classList.remove('hidden');
+    }
+
+    function clearSelectedFile() {
+      selectedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('selectedFileBox').classList.add('hidden');
+    }
+
+    function uploadSelectedFile() {
+      if (!selectedFile) return;
+      const btn = document.getElementById('btnUpload');
+      const spinner = document.getElementById('uploadSpinner');
+      const btnText = document.getElementById('uploadBtnText');
+      const finalName = document.getElementById('customNameInput').value.trim() || selectedFile.name;
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'Mengupload...';
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const base64Data = e.target.result.split(',')[1];
+          const res = await apiPost({
+            action: 'upload',
+            base64Data: base64Data,
+            fileName: finalName,
+            mimeType: selectedFile.type || 'application/octet-stream',
+            password: adminPassCache
+          });
+          if (res.success) {
+            showToast(res.message, 'success');
+            clearSelectedFile();
+            loadFiles();
+          } else {
+            showToast(res.message, 'error');
+          }
+        } catch (err) {
+          showToast('Upload gagal: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          spinner.classList.add('hidden');
+          btnText.textContent = 'Upload Sekarang';
+        }
+      };
+      reader.readAsDataURL(selectedFile);
+    }
+
+    function renderFiles() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allFiles.filter(f => f.name.toLowerCase().includes(keyword));
+      document.getElementById('fileCountBadge').textContent = filtered.length;
+
+      const desktopBody = document.getElementById('desktopTableBody');
+      const mobileList = document.getElementById('mobileListWrapper');
+      desktopBody.innerHTML = '';
+      mobileList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('emptyState').classList.add('hidden');
+
+      filtered.forEach(file => {
+        const safeName = escapeHtml(file.name);
+        const safeId = escapeHtml(file.id);
+
+        const adminDesktop = isAdmin ? `
+          <button onclick="openEditModal('${safeId}', '${escapeJs(file.name)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Edit</button>
+          <button onclick="confirmDelete('${safeId}', '${escapeJs(file.name)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus</button>
+        ` : '';
+
+        const adminMobile = isAdmin ? `
+          <button onclick="openEditModal('${safeId}', '${escapeJs(file.name)}')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700">Edit</button>
+          <button onclick="confirmDelete('${safeId}', '${escapeJs(file.name)}')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700">Hapus</button>
+        ` : '';
+
+        desktopBody.insertAdjacentHTML('beforeend', `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-6 font-semibold text-slate-800 max-w-xs truncate" title="${safeName}">${safeName}</td>
+            <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(file.date)}</td>
+            <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(file.size)}</td>
+            <td class="py-3.5 px-6 text-right whitespace-nowrap space-x-1.5">
+              <a href="${file.url}" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg text-xs font-semibold accent-soft-bg accent-text hover:opacity-80">Buka</a>
+              ${adminDesktop}
+            </td>
+          </tr>
+        `);
+
+        mobileList.insertAdjacentHTML('beforeend', `
+          <div class="p-4 space-y-3">
+            <div>
+              <p class="text-sm font-bold text-slate-800 break-words">${safeName}</p>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(file.date)} &bull; ${escapeHtml(file.size)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="${file.url}" target="_blank" rel="noopener" class="flex-1 py-2 rounded-lg text-xs font-semibold accent-soft-bg accent-text text-center">Buka File</a>
+              ${adminMobile}
+            </div>
+          </div>
+        `);
+      });
+    }
+
+    // === ADMIN ===
+    function openLoginModal() {
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('loginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    async function submitAdminLogin() {
+      const pass = document.getElementById('adminPasswordInput').value;
+      const btn = document.getElementById('btnSubmitLogin');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      try {
+        const res = await apiPost({ action: 'login', password: pass });
+        if (res.success) {
+          isAdmin = true;
+          adminPassCache = pass;
+          document.getElementById('btnAdminLogin').classList.add('hidden');
+          document.getElementById('btnAdminLogout').classList.remove('hidden');
+          document.getElementById('btnAdminSettings').classList.replace('hidden', 'inline-flex');
+          document.getElementById('adminModeIndicator').classList.replace('hidden', 'inline-flex');
+          closeModal('loginModal');
+          applySettings(currentSettings);
+          renderFiles();
+          showToast('Berhasil masuk sebagai Admin.', 'success');
+        } else {
+          document.getElementById('loginError').classList.remove('hidden');
+        }
+      } catch (err) {
+        showToast('Gagal memverifikasi login.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      adminPassCache = '';
+      document.getElementById('btnAdminLogin').classList.remove('hidden');
+      document.getElementById('btnAdminLogout').classList.add('hidden');
+      document.getElementById('btnAdminSettings').classList.replace('inline-flex', 'hidden');
+      document.getElementById('adminModeIndicator').classList.replace('inline-flex', 'hidden');
+      applySettings(currentSettings);
+      renderFiles();
+      showToast('Keluar dari Mode Admin.', 'info');
+    }
+
+    function openEditModal(id, name) {
+      document.getElementById('editFileId').value = id;
+      document.getElementById('editFileNameInput').value = name;
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    async function submitEditFile() {
+      const id = document.getElementById('editFileId').value;
+      const newName = document.getElementById('editFileNameInput').value.trim();
+      if (!newName) return;
+
+      const btn = document.getElementById('btnSubmitEdit');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await apiPost({ action: 'rename', fileId: id, newName: newName, password: adminPassCache });
+        if (res.success) {
+          closeModal('editModal');
+          showToast(res.message, 'success');
+          loadFiles();
+        } else {
+          showToast(res.message, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan';
+      }
+    }
+
+    async function confirmDelete(id, name) {
+      if (!confirm('Hapus file "' + name + '" dari Google Drive?')) return;
+      const res = await apiPost({ action: 'delete', fileId: id, password: adminPassCache });
+      if (res.success) {
+        showToast(res.message, 'success');
+        loadFiles();
+      } else {
+        showToast(res.message, 'error');
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('setSiteTitle').value = currentSettings.siteTitle;
+      document.getElementById('setSiteSubtitle').value = currentSettings.siteSubtitle;
+      document.getElementById('setThemeColor').value = currentSettings.themeColor;
+      document.getElementById('setFooterText').value = currentSettings.footerText;
+      document.getElementById('setAllowPublicUpload').checked = currentSettings.allowPublicUpload;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    async function saveSiteSettings() {
+      const btn = document.getElementById('btnSaveSettings');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const res = await apiPost({
+          action: 'updateSettings',
+          password: adminPassCache,
+          settings: {
+            siteTitle: document.getElementById('setSiteTitle').value,
+            siteSubtitle: document.getElementById('setSiteSubtitle').value,
+            themeColor: document.getElementById('setThemeColor').value,
+            footerText: document.getElementById('setFooterText').value,
+            allowPublicUpload: document.getElementById('setAllowPublicUpload').checked
+          }
+        });
+        if (res.success) {
+          currentSettings = res.settings;
+          applySettings(currentSettings);
+          closeModal('settingsModal');
+          showToast(res.message, 'success');
+        } else {
+          showToast(res.message, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Pengaturan';
+      }
+    }
+
+    // === HELPER ===
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'fixed bottom-5 right-5 z-50 max-w-xs px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white animate-fade-up ' +
+        (type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
