@@ -1,7 +1,7 @@
 // ==========================================
 // KONFIGURASI UTAMA
 // ==========================================
-const FOLDER_ID = 'GANTI_DENGAN_ID_FOLDER_GOOGLE_DRIVE_ANDA';
+const FOLDER_ID = '1ejd6CYLAVdjwU6R_vVkge0lTa7GConjf';
 const ADMIN_PASSWORD = 'adminagus';
 
 // Pengaturan default tampilan & fitur website
