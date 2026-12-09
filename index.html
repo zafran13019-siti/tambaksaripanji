@@ -36,6 +36,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeUp 0.3s ease-out forwards; }
+    #folderTabs::-webkit-scrollbar { height: 4px; }
+    #folderTabs::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -78,13 +80,13 @@
     </div>
   </header>
 
-  <!-- HERO BANNER ELEGAN -->
+  <!-- HERO BANNER -->
   <section class="hero-gradient relative overflow-hidden text-white">
     <div class="hero-pattern absolute inset-0 pointer-events-none"></div>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-9 sm:py-12 relative z-10">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div class="space-y-2.5 max-w-2xl">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-white/10 border border-amber-300/30 text-amber-200 backdrop-blur-xs">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-white/10 border border-amber-300/30 text-amber-200">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
             Portal Resmi Digital
           </span>
@@ -96,17 +98,21 @@
           </p>
         </div>
 
-        <!-- STATISTIK GLASSMORPHISM -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 text-center min-w-[92px]">
+        <!-- STATISTIK -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 shrink-0">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 text-center min-w-[88px]">
             <p class="text-[11px] text-white/70 font-medium">Total File</p>
             <p id="statTotalFiles" class="text-lg sm:text-xl font-extrabold mt-0.5">-</p>
           </div>
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 text-center min-w-[92px]">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 text-center min-w-[88px]">
             <p class="text-[11px] text-white/70 font-medium">Kapasitas</p>
             <p id="statTotalSize" class="text-lg sm:text-xl font-extrabold mt-0.5">-</p>
           </div>
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 text-center min-w-[92px]">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 text-center min-w-[88px]">
+            <p class="text-[11px] text-white/70 font-medium">Folder</p>
+            <p id="statFolderCount" class="text-lg sm:text-xl font-extrabold mt-0.5">-</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3 text-center min-w-[88px]">
             <p class="text-[11px] text-white/70 font-medium">Upload</p>
             <p id="statUploadStatus" class="text-xs sm:text-sm font-bold text-emerald-300 mt-1.5">Terbuka</p>
           </div>
@@ -123,23 +129,21 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-slate-900">Unggah Dokumen Baru</h3>
-          <p class="text-xs sm:text-sm text-slate-500">File yang diunggah akan langsung tersimpan aman di Google Drive (maks. 20 MB).</p>
+          <p class="text-xs sm:text-sm text-slate-500">File tersimpan rapi di folder Google Drive yang dipilih (maks. 20 MB).</p>
         </div>
-        <span id="adminModeIndicator" class="hidden self-start sm:self-auto items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span id="adminModeIndicator" class="hidden inline-flex self-start sm:self-auto items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Mode Admin Aktif
         </span>
       </div>
 
-      <!-- Pesan jika upload publik dikunci -->
       <div id="uploadLockedNotice" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
         Fitur unggah dokumen untuk publik saat ini sedang dinonaktifkan oleh Admin Desa. Silakan login sebagai Admin untuk mengunggah file.
       </div>
 
-      <!-- Dropzone -->
       <div id="dropZoneWrapper">
         <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="cursor-pointer border-2 border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-50/70 rounded-2xl p-6 sm:p-9 text-center transition">
           <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(this.files[0])" />
-          <div class="w-12 h-12 rounded-2xl accent-soft-bg accent-text flex items-center justify-center mx-auto mb-3 shadow-xs">
+          <div class="w-12 h-12 rounded-2xl accent-soft-bg accent-text flex items-center justify-center mx-auto mb-3">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
@@ -158,41 +162,63 @@
             <button onclick="clearSelectedFile()" class="text-xs font-semibold text-slate-400 hover:text-rose-600 shrink-0">Batal</button>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <input type="text" id="customNameInput" placeholder="Ubah nama file sebelum upload (opsional)" class="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
-            <button id="btnUpload" onclick="uploadSelectedFile()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold accent-bg text-white disabled:opacity-50 transition shadow-sm shrink-0">
-              <svg id="uploadSpinner" class="hidden animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              <span id="uploadBtnText">Upload Sekarang</span>
-            </button>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama File (opsional diubah)</label>
+              <input type="text" id="customNameInput" placeholder="Nama file sebelum upload" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Folder Tujuan</label>
+              <select id="uploadFolderSelect" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></select>
+            </div>
           </div>
+
+          <button id="btnUpload" onclick="uploadSelectedFile()" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold accent-bg text-white disabled:opacity-50 transition shadow-sm">
+            <svg id="uploadSpinner" class="hidden animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            <span id="uploadBtnText">Upload Sekarang</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- ARSIP DOKUMEN -->
-    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <h3 class="text-base sm:text-lg font-bold text-slate-900">Daftar Arsip Dokumen</h3>
-          <span id="fileCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">0</span>
+    <!-- ARSIP DOKUMEN PER FOLDER -->
+    <section id="archiveSection" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Arsip Dokumen</h3>
+            <span id="fileCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">0</span>
+          </div>
+          <p id="activeFolderInfo" class="text-xs text-slate-500 mt-1">Memuat folder...</p>
         </div>
 
         <div class="flex items-center gap-2">
-          <div class="relative flex-1 sm:w-72">
+          <div class="relative flex-1 sm:w-64">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <input type="text" id="searchInput" oninput="renderFiles()" placeholder="Cari dokumen..." class="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30" />
+            <input type="text" id="searchInput" oninput="renderFiles()" placeholder="Cari di folder ini..." class="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/30" />
           </div>
-          <button onclick="loadFiles()" title="Muat Ulang" class="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition">
+          <button onclick="loadFiles()" title="Muat Ulang" class="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </button>
+          <button id="btnManageFolders" onclick="openFolderModal()" title="Kelola Folder" class="hidden inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold accent-soft-bg accent-text border border-slate-200 hover:opacity-80 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+            <span class="hidden sm:inline">Kelola Folder</span>
+          </button>
         </div>
+      </div>
+
+      <!-- TAB FOLDER -->
+      <div class="px-5 sm:px-6 py-3 border-b border-slate-200/80 bg-slate-50/60">
+        <div id="folderTabs" class="flex items-center gap-2 overflow-x-auto pb-0.5"></div>
       </div>
 
       <!-- Loading -->
@@ -203,8 +229,8 @@
 
       <!-- Empty -->
       <div id="emptyState" class="hidden p-12 text-center">
-        <p class="text-sm font-semibold text-slate-600">Belum ada dokumen yang tersedia.</p>
-        <p class="text-xs text-slate-400 mt-1">Silakan unggah dokumen pertama melalui formulir di atas.</p>
+        <p id="emptyTitle" class="text-sm font-semibold text-slate-600">Folder ini masih kosong.</p>
+        <p id="emptyDesc" class="text-xs text-slate-400 mt-1">Unggah dokumen pertama ke folder ini melalui formulir di atas.</p>
       </div>
 
       <!-- Desktop Table -->
@@ -232,10 +258,10 @@
   </footer>
 
   <!-- MODAL LOGIN ADMIN -->
-  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl animate-fade-up">
       <h3 class="text-lg font-bold text-slate-900">Akses Admin Desa</h3>
-      <p class="text-xs text-slate-500 mt-1">Masuk untuk mengedit file, menghapus arsip, dan mengatur tampilan website.</p>
+      <p class="text-xs text-slate-500 mt-1">Masuk untuk mengelola folder, file, dan tampilan website.</p>
       <div class="mt-4">
         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password Admin</label>
         <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') submitAdminLogin()" placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
@@ -248,14 +274,19 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT NAMA FILE -->
-  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- MODAL EDIT FILE (NAMA + PINDAH FOLDER) -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
-      <h3 class="text-lg font-bold text-slate-900">Edit Nama Dokumen</h3>
+      <h3 class="text-lg font-bold text-slate-900">Edit Dokumen</h3>
+      <p class="text-xs text-slate-500 mt-1">Ubah nama dokumen atau pindahkan ke folder lain.</p>
       <input type="hidden" id="editFileId" />
       <div class="mt-4">
-        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Dokumen Baru</label>
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Dokumen</label>
         <input type="text" id="editFileNameInput" onkeydown="if(event.key==='Enter') submitEditFile()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+      </div>
+      <div class="mt-3">
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lokasi Folder</label>
+        <select id="editFolderSelect" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></select>
       </div>
       <div class="mt-5 flex justify-end gap-2">
         <button onclick="closeModal('editModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
@@ -264,8 +295,27 @@
     </div>
   </div>
 
-  <!-- MODAL KONTROL TAMPILAN & FITUR (KHUSUS ADMIN) -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- MODAL KELOLA FOLDER (ADMIN) -->
+  <div id="folderModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fade-up max-h-[90vh] overflow-y-auto">
+      <h3 class="text-lg font-bold text-slate-900">Kelola Folder Arsip</h3>
+      <p class="text-xs text-slate-500 mt-1">Setiap folder dibuat sebagai sub-folder asli di Google Drive. Menghapus folder berisi file akan memindahkan semuanya ke Trash Drive.</p>
+
+      <div class="mt-4 flex gap-2">
+        <input type="text" id="newFolderNameInput" onkeydown="if(event.key==='Enter') addFolder()" placeholder="Nama folder baru, mis. Surat Keputusan" class="flex-1 min-w-0 px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        <button id="btnAddFolder" onclick="addFolder()" class="px-4 py-2.5 rounded-xl text-sm font-semibold accent-bg text-white shrink-0">+ Tambah</button>
+      </div>
+
+      <div id="folderManagerList" class="mt-4 space-y-2"></div>
+
+      <div class="mt-6 flex justify-end">
+        <button onclick="closeModal('folderModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONTROL TAMPILAN & FITUR (ADMIN) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-fade-up max-h-[90vh] overflow-y-auto">
       <div class="mb-4">
         <h3 class="text-lg font-bold text-slate-900">Kontrol Tampilan &amp; Fitur</h3>
@@ -319,6 +369,7 @@
     // TEMPEL URL WEB APP GOOGLE APPS SCRIPT (/exec) DI SINI
     // ========================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbxgTFM9IeZqEEt7FEdyg56HmkABdUM5Gsy84eLtUE9pR-i6t5F2ezltLCzzunRxgu9C/exec';
+    const ROOT_FOLDER_ID = '_root';
 
     const THEMES = {
       emerald: { hex: '#059669', soft: '#ecfdf5', from: '#022c22', via: '#064e3b', to: '#0f766e' },
@@ -329,6 +380,14 @@
     };
 
     let allFiles = [];
+    let folders = [];
+    let activeFolderId = null;
+    let selectedFile = null;
+    let isAdmin = false;
+    let adminPassCache = '';
+    let editingFolderId = null;
+    let toastTimer = null;
+
     let currentSettings = {
       siteTitle: 'Desa Tambak Sari Panji',
       siteSubtitle: 'Sistem Arsip, Pengumpulan, dan Distribusi Dokumen Digital Terintegrasi Google Drive.',
@@ -336,13 +395,11 @@
       allowPublicUpload: true,
       footerText: '© 2026 Pemerintah Desa Tambak Sari Panji • Arsip Digital Google Drive'
     };
-    let selectedFile = null;
-    let isAdmin = false;
-    let adminPassCache = '';
 
     window.onload = function() {
       applySettings(currentSettings);
       setupDragAndDrop();
+      setupDelegation();
       loadFiles();
     };
 
@@ -358,7 +415,6 @@
     async function loadFiles() {
       document.getElementById('loadingState').classList.remove('hidden');
       document.getElementById('emptyState').classList.add('hidden');
-
       try {
         const res = await fetch(API_URL);
         const json = await res.json();
@@ -366,18 +422,22 @@
 
         if (json.success) {
           allFiles = json.data || [];
-          // Gunakan pengaturan server hanya jika bukan default lama "CloudVault Pro"
-          if (json.settings && json.settings.siteTitle && json.settings.siteTitle !== 'CloudVault Pro') {
-            currentSettings = json.settings;
-          } else if (json.settings) {
-            currentSettings.allowPublicUpload = json.settings.allowPublicUpload;
-          }
+          folders = json.folders || [];
+          if (json.settings) currentSettings = Object.assign({}, currentSettings, json.settings);
           applySettings(currentSettings);
 
           if (json.stats) {
             document.getElementById('statTotalFiles').textContent = json.stats.totalFiles;
             document.getElementById('statTotalSize').textContent = json.stats.totalSize;
+            document.getElementById('statFolderCount').textContent = json.stats.totalFolders || folders.length;
           }
+
+          const visible = getVisibleFolders();
+          if (!visible.some(function(f) { return f.id === activeFolderId; })) {
+            activeFolderId = visible.length ? visible[0].id : null;
+          }
+          populateUploadFolderSelect();
+          renderFolderTabs();
           renderFiles();
         } else {
           showToast(json.message || 'Gagal memuat data.', 'error');
@@ -418,21 +478,209 @@
       document.getElementById('uploadLockedNotice').classList.toggle('hidden', canUpload);
     }
 
+    // ===================== FOLDER =====================
+    function getFolderCounts() {
+      const counts = {};
+      allFiles.forEach(function(f) { counts[f.folderId] = (counts[f.folderId] || 0) + 1; });
+      return counts;
+    }
+
+    function getVisibleFolders() {
+      const counts = getFolderCounts();
+      const list = folders.map(function(f) {
+        return { id: f.id, name: f.name, count: counts[f.id] || 0, virtual: false };
+      });
+      if (counts[ROOT_FOLDER_ID]) {
+        list.push({ id: ROOT_FOLDER_ID, name: 'Tanpa Folder', count: counts[ROOT_FOLDER_ID], virtual: true });
+      }
+      return list;
+    }
+
+    function folderIconSvg(cls) {
+      return '<svg class="' + cls + '" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>';
+    }
+
+    function renderFolderTabs() {
+      const wrap = document.getElementById('folderTabs');
+      const list = getVisibleFolders();
+      wrap.innerHTML = list.map(function(f) {
+        const active = f.id === activeFolderId;
+        const base = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border shrink-0';
+        let cls, badgeCls;
+        if (f.virtual) {
+          cls = active ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
+          badgeCls = active ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700';
+        } else {
+          cls = active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+          badgeCls = active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500';
+        }
+        return '<button type="button" data-folder-tab="' + escapeHtml(f.id) + '" class="' + base + ' ' + cls + '">' +
+          folderIconSvg('w-4 h-4') + escapeHtml(f.name) +
+          '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ' + badgeCls + '">' + f.count + '</span></button>';
+      }).join('');
+    }
+
+    function selectFolder(id) {
+      activeFolderId = id;
+      if (id !== ROOT_FOLDER_ID && folders.some(function(f) { return f.id === id; })) {
+        document.getElementById('uploadFolderSelect').value = id;
+      }
+      renderFolderTabs();
+      renderFiles();
+    }
+
+    function populateUploadFolderSelect() {
+      const sel = document.getElementById('uploadFolderSelect');
+      const prev = sel.value;
+      sel.innerHTML = folders.map(function(f) {
+        return '<option value="' + escapeHtml(f.id) + '">' + escapeHtml(f.name) + '</option>';
+      }).join('');
+      const candidates = [activeFolderId, prev];
+      const target = candidates.find(function(id) {
+        return id && id !== ROOT_FOLDER_ID && folders.some(function(f) { return f.id === id; });
+      });
+      sel.value = target || (folders.length ? folders[0].id : '');
+    }
+
+    // ===================== RENDER FILE =====================
     function getFileBadge(name) {
       const ext = (name.split('.').pop() || '').toLowerCase();
       if (ext === 'pdf') return { label: 'PDF', cls: 'bg-rose-50 text-rose-600 border-rose-200' };
       if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)) return { label: 'IMG', cls: 'bg-sky-50 text-sky-600 border-sky-200' };
       if (['xls', 'xlsx', 'csv'].includes(ext)) return { label: 'XLS', cls: 'bg-emerald-50 text-emerald-600 border-emerald-200' };
       if (['doc', 'docx'].includes(ext)) return { label: 'DOC', cls: 'bg-blue-50 text-blue-600 border-blue-200' };
+      if (['ppt', 'pptx'].includes(ext)) return { label: 'PPT', cls: 'bg-orange-50 text-orange-600 border-orange-200' };
       if (['zip', 'rar'].includes(ext)) return { label: 'ZIP', cls: 'bg-amber-50 text-amber-600 border-amber-200' };
       return { label: 'FILE', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
     }
 
+    function renderFiles() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+      const inFolder = allFiles.filter(function(f) { return f.folderId === activeFolderId; });
+      const filtered = inFolder.filter(function(f) { return f.name.toLowerCase().includes(keyword); });
+
+      document.getElementById('fileCountBadge').textContent = filtered.length;
+      const active = getVisibleFolders().find(function(f) { return f.id === activeFolderId; });
+      document.getElementById('activeFolderInfo').textContent = active
+        ? 'Folder aktif: ' + active.name + ' • ' + filtered.length + ' dokumen ditampilkan'
+        : 'Belum ada folder tersedia.';
+
+      const desktopBody = document.getElementById('desktopTableBody');
+      const mobileList = document.getElementById('mobileListWrapper');
+      desktopBody.innerHTML = '';
+      mobileList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        document.getElementById('emptyTitle').textContent = keyword
+          ? 'Tidak ada dokumen yang cocok dengan pencarian.'
+          : 'Folder ini masih kosong.';
+        document.getElementById('emptyDesc').textContent = keyword
+          ? 'Coba kata kunci lain atau pilih folder berbeda.'
+          : 'Unggah dokumen pertama ke folder ini melalui formulir di atas.';
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('emptyState').classList.add('hidden');
+
+      filtered.forEach(function(file) {
+        const safeName = escapeHtml(file.name);
+        const safeId = escapeHtml(file.id);
+        const badge = getFileBadge(file.name);
+
+        const adminDesktop = isAdmin
+          ? '<button data-file-action="edit" data-id="' + safeId + '" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Edit</button>' +
+            '<button data-file-action="delete" data-id="' + safeId + '" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus</button>'
+          : '';
+        const adminMobile = isAdmin
+          ? '<button data-file-action="edit" data-id="' + safeId + '" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700">Edit</button>' +
+            '<button data-file-action="delete" data-id="' + safeId + '" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700">Hapus</button>'
+          : '';
+
+        desktopBody.insertAdjacentHTML('beforeend',
+          '<tr class="hover:bg-slate-50/80 transition">' +
+            '<td class="py-3.5 px-6 max-w-sm"><div class="flex items-center gap-3">' +
+              '<span class="px-2 py-1 rounded-md text-[10px] font-bold border ' + badge.cls + ' shrink-0">' + badge.label + '</span>' +
+              '<span class="font-semibold text-slate-800 truncate" title="' + safeName + '">' + safeName + '</span>' +
+            '</div></td>' +
+            '<td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">' + escapeHtml(file.date) + '</td>' +
+            '<td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">' + escapeHtml(file.size) + '</td>' +
+            '<td class="py-3.5 px-6 text-right whitespace-nowrap space-x-1.5">' +
+              '<a href="' + escapeHtml(file.url) + '" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg text-xs font-semibold accent-soft-bg accent-text hover:opacity-80">Buka</a> ' +
+              adminDesktop +
+            '</td>' +
+          '</tr>');
+
+        mobileList.insertAdjacentHTML('beforeend',
+          '<div class="p-4 space-y-3">' +
+            '<div class="flex items-start gap-2.5">' +
+              '<span class="px-2 py-1 rounded-md text-[10px] font-bold border ' + badge.cls + ' shrink-0 mt-0.5">' + badge.label + '</span>' +
+              '<div class="min-w-0">' +
+                '<p class="text-sm font-bold text-slate-800 break-words">' + safeName + '</p>' +
+                '<p class="text-xs text-slate-500 mt-1">' + escapeHtml(file.date) + ' &bull; ' + escapeHtml(file.size) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<a href="' + escapeHtml(file.url) + '" target="_blank" rel="noopener" class="flex-1 py-2 rounded-lg text-xs font-semibold accent-soft-bg accent-text text-center">Buka Dokumen</a>' +
+              adminMobile +
+            '</div>' +
+          '</div>');
+      });
+    }
+
+    // ===================== DELEGASI EVENT (anti error nama file berkutip) =====================
+    function setupDelegation() {
+      document.getElementById('archiveSection').addEventListener('click', function(e) {
+        const tab = e.target.closest('[data-folder-tab]');
+        if (tab) { selectFolder(tab.getAttribute('data-folder-tab')); return; }
+        const btn = e.target.closest('[data-file-action]');
+        if (!btn) return;
+        const file = allFiles.find(function(f) { return f.id === btn.getAttribute('data-id'); });
+        if (!file) return;
+        const act = btn.getAttribute('data-file-action');
+        if (act === 'edit') openEditModal(file);
+        else if (act === 'delete') confirmDelete(file);
+      });
+
+      const fm = document.getElementById('folderManagerList');
+      fm.addEventListener('click', function(e) {
+        const btn = e.target.closest('[data-folder-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const act = btn.getAttribute('data-folder-action');
+        if (act === 'rename') {
+          editingFolderId = id;
+          renderFolderManager();
+          const inp = document.getElementById('folderRenameInput');
+          if (inp) { inp.focus(); inp.select(); }
+        } else if (act === 'cancelRename') {
+          editingFolderId = null;
+          renderFolderManager();
+        } else if (act === 'saveRename') {
+          saveFolderRename();
+        } else if (act === 'delete') {
+          deleteFolderById(id);
+        }
+      });
+      fm.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.target.id === 'folderRenameInput') {
+          e.preventDefault();
+          saveFolderRename();
+        }
+      });
+    }
+
+    // ===================== UPLOAD =====================
     function setupDragAndDrop() {
       const dz = document.getElementById('dropZone');
-      ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('drag-active'); }));
-      ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('drag-active'); }));
-      dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]); });
+      ['dragenter', 'dragover'].forEach(function(evt) {
+        dz.addEventListener(evt, function(e) { e.preventDefault(); dz.classList.add('drag-active'); });
+      });
+      ['dragleave', 'drop'].forEach(function(evt) {
+        dz.addEventListener(evt, function(e) { e.preventDefault(); dz.classList.remove('drag-active'); });
+      });
+      dz.addEventListener('drop', function(e) {
+        if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+      });
     }
 
     function handleFileSelect(file) {
@@ -460,6 +708,7 @@
       const spinner = document.getElementById('uploadSpinner');
       const btnText = document.getElementById('uploadBtnText');
       const finalName = document.getElementById('customNameInput').value.trim() || selectedFile.name;
+      const targetFolderId = document.getElementById('uploadFolderSelect').value;
 
       btn.disabled = true;
       spinner.classList.remove('hidden');
@@ -474,11 +723,13 @@
             base64Data: base64Data,
             fileName: finalName,
             mimeType: selectedFile.type || 'application/octet-stream',
+            folderId: targetFolderId,
             password: adminPassCache
           });
           if (res.success) {
             showToast(res.message, 'success');
             clearSelectedFile();
+            activeFolderId = targetFolderId;
             loadFiles();
           } else {
             showToast(res.message, 'error');
@@ -494,78 +745,20 @@
       reader.readAsDataURL(selectedFile);
     }
 
-    function renderFiles() {
-      const keyword = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = allFiles.filter(f => f.name.toLowerCase().includes(keyword));
-      document.getElementById('fileCountBadge').textContent = filtered.length;
-
-      const desktopBody = document.getElementById('desktopTableBody');
-      const mobileList = document.getElementById('mobileListWrapper');
-      desktopBody.innerHTML = '';
-      mobileList.innerHTML = '';
-
-      if (filtered.length === 0) {
-        document.getElementById('emptyState').classList.remove('hidden');
-        return;
-      }
-      document.getElementById('emptyState').classList.add('hidden');
-
-      filtered.forEach(file => {
-        const safeName = escapeHtml(file.name);
-        const safeId = escapeHtml(file.id);
-        const badge = getFileBadge(file.name);
-
-        const adminDesktop = isAdmin ? `
-          <button onclick="openEditModal('${safeId}', '${escapeJs(file.name)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Edit</button>
-          <button onclick="confirmDelete('${safeId}', '${escapeJs(file.name)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus</button>
-        ` : '';
-
-        const adminMobile = isAdmin ? `
-          <button onclick="openEditModal('${safeId}', '${escapeJs(file.name)}')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700">Edit</button>
-          <button onclick="confirmDelete('${safeId}', '${escapeJs(file.name)}')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700">Hapus</button>
-        ` : '';
-
-        desktopBody.insertAdjacentHTML('beforeend', `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3.5 px-6 max-w-sm">
-              <div class="flex items-center gap-3">
-                <span class="px-2 py-1 rounded-md text-[10px] font-bold border ${badge.cls} shrink-0">${badge.label}</span>
-                <span class="font-semibold text-slate-800 truncate" title="${safeName}">${safeName}</span>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(file.date)}</td>
-            <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${escapeHtml(file.size)}</td>
-            <td class="py-3.5 px-6 text-right whitespace-nowrap space-x-1.5">
-              <a href="${file.url}" target="_blank" rel="noopener" class="inline-block px-3 py-1.5 rounded-lg text-xs font-semibold accent-soft-bg accent-text hover:opacity-80">Buka</a>
-              ${adminDesktop}
-            </td>
-          </tr>
-        `);
-
-        mobileList.insertAdjacentHTML('beforeend', `
-          <div class="p-4 space-y-3">
-            <div class="flex items-start gap-2.5">
-              <span class="px-2 py-1 rounded-md text-[10px] font-bold border ${badge.cls} shrink-0 mt-0.5">${badge.label}</span>
-              <div class="min-w-0">
-                <p class="text-sm font-bold text-slate-800 break-words">${safeName}</p>
-                <p class="text-xs text-slate-500 mt-1">${escapeHtml(file.date)} &bull; ${escapeHtml(file.size)}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <a href="${file.url}" target="_blank" rel="noopener" class="flex-1 py-2 rounded-lg text-xs font-semibold accent-soft-bg accent-text text-center">Buka Dokumen</a>
-              ${adminMobile}
-            </div>
-          </div>
-        `);
-      });
+    // ===================== ADMIN =====================
+    function updateAdminUI() {
+      document.getElementById('btnAdminLogin').classList.toggle('hidden', isAdmin);
+      document.getElementById('btnAdminLogout').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminSettings').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnManageFolders').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminModeIndicator').classList.toggle('hidden', !isAdmin);
     }
 
-    // === ADMIN ===
     function openLoginModal() {
       document.getElementById('loginError').classList.add('hidden');
       document.getElementById('adminPasswordInput').value = '';
       document.getElementById('loginModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+      setTimeout(function() { document.getElementById('adminPasswordInput').focus(); }, 100);
     }
 
     function closeModal(id) {
@@ -577,16 +770,12 @@
       const btn = document.getElementById('btnSubmitLogin');
       btn.disabled = true;
       btn.textContent = 'Memeriksa...';
-
       try {
         const res = await apiPost({ action: 'login', password: pass });
         if (res.success) {
           isAdmin = true;
           adminPassCache = pass;
-          document.getElementById('btnAdminLogin').classList.add('hidden');
-          document.getElementById('btnAdminLogout').classList.remove('hidden');
-          document.getElementById('btnAdminSettings').classList.replace('hidden', 'inline-flex');
-          document.getElementById('adminModeIndicator').classList.replace('hidden', 'inline-flex');
+          updateAdminUI();
           closeModal('loginModal');
           applySettings(currentSettings);
           renderFiles();
@@ -605,56 +794,188 @@
     function logoutAdmin() {
       isAdmin = false;
       adminPassCache = '';
-      document.getElementById('btnAdminLogin').classList.remove('hidden');
-      document.getElementById('btnAdminLogout').classList.add('hidden');
-      document.getElementById('btnAdminSettings').classList.replace('inline-flex', 'hidden');
-      document.getElementById('adminModeIndicator').classList.replace('inline-flex', 'hidden');
+      editingFolderId = null;
+      updateAdminUI();
+      closeModal('folderModal');
+      closeModal('editModal');
+      closeModal('settingsModal');
       applySettings(currentSettings);
       renderFiles();
       showToast('Keluar dari Mode Admin.', 'info');
     }
 
-    function openEditModal(id, name) {
-      document.getElementById('editFileId').value = id;
-      document.getElementById('editFileNameInput').value = name;
+    // ===================== EDIT / HAPUS FILE =====================
+    function openEditModal(file) {
+      document.getElementById('editFileId').value = file.id;
+      document.getElementById('editFileNameInput').value = file.name;
+      const sel = document.getElementById('editFolderSelect');
+      let opts = folders.map(function(f) {
+        return '<option value="' + escapeHtml(f.id) + '">' + escapeHtml(f.name) + '</option>';
+      }).join('');
+      if (file.folderId === ROOT_FOLDER_ID) {
+        opts = '<option value="' + ROOT_FOLDER_ID + '">Tanpa Folder (biarkan di sini)</option>' + opts;
+      }
+      sel.innerHTML = opts;
+      sel.value = file.folderId;
       document.getElementById('editModal').classList.remove('hidden');
+      setTimeout(function() { document.getElementById('editFileNameInput').focus(); }, 100);
     }
 
     async function submitEditFile() {
       const id = document.getElementById('editFileId').value;
       const newName = document.getElementById('editFileNameInput').value.trim();
+      const folderId = document.getElementById('editFolderSelect').value;
       if (!newName) return;
 
       const btn = document.getElementById('btnSubmitEdit');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
-
       try {
-        const res = await apiPost({ action: 'rename', fileId: id, newName: newName, password: adminPassCache });
+        const res = await apiPost({ action: 'updateFile', fileId: id, newName: newName, folderId: folderId, password: adminPassCache });
         if (res.success) {
           closeModal('editModal');
           showToast(res.message, 'success');
+          if (folderId !== ROOT_FOLDER_ID) activeFolderId = folderId;
           loadFiles();
         } else {
           showToast(res.message, 'error');
         }
+      } catch (err) {
+        showToast('Gagal menyimpan perubahan.', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan';
       }
     }
 
-    async function confirmDelete(id, name) {
-      if (!confirm('Hapus dokumen "' + name + '" dari Google Drive?')) return;
-      const res = await apiPost({ action: 'delete', fileId: id, password: adminPassCache });
-      if (res.success) {
-        showToast(res.message, 'success');
-        loadFiles();
-      } else {
-        showToast(res.message, 'error');
+    async function confirmDelete(file) {
+      if (!confirm('Hapus dokumen "' + file.name + '" dari folder ' + file.folderName + '?')) return;
+      try {
+        const res = await apiPost({ action: 'delete', fileId: file.id, password: adminPassCache });
+        if (res.success) {
+          showToast(res.message, 'success');
+          loadFiles();
+        } else {
+          showToast(res.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal menghapus dokumen.', 'error');
       }
     }
 
+    // ===================== KELOLA FOLDER =====================
+    function openFolderModal() {
+      if (!isAdmin) return;
+      editingFolderId = null;
+      document.getElementById('newFolderNameInput').value = '';
+      renderFolderManager();
+      document.getElementById('folderModal').classList.remove('hidden');
+    }
+
+    function renderFolderManager() {
+      const wrap = document.getElementById('folderManagerList');
+      const counts = getFolderCounts();
+      if (!folders.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Belum ada folder.</p>';
+        return;
+      }
+      wrap.innerHTML = folders.map(function(f) {
+        const c = counts[f.id] || 0;
+        const safeId = escapeHtml(f.id);
+        if (editingFolderId === f.id) {
+          return '<div class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 animate-fade-up">' +
+            '<input id="folderRenameInput" type="text" value="' + escapeHtml(f.name) + '" class="flex-1 min-w-0 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />' +
+            '<button data-folder-action="saveRename" data-id="' + safeId + '" class="px-3 py-2 rounded-lg text-xs font-semibold accent-bg text-white shrink-0">Simpan</button>' +
+            '<button data-folder-action="cancelRename" data-id="' + safeId + '" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-200 text-slate-600 shrink-0">Batal</button>' +
+          '</div>';
+        }
+        return '<div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<span class="w-8 h-8 rounded-lg accent-soft-bg accent-text flex items-center justify-center shrink-0">' + folderIconSvg('w-4 h-4') + '</span>' +
+            '<div class="min-w-0">' +
+              '<p class="text-sm font-semibold text-slate-800 truncate">' + escapeHtml(f.name) + '</p>' +
+              '<p class="text-[11px] text-slate-400">' + c + ' dokumen</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button data-folder-action="rename" data-id="' + safeId + '" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100">Ubah Nama</button>' +
+            '<button data-folder-action="delete" data-id="' + safeId + '" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Hapus</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function addFolder() {
+      const inp = document.getElementById('newFolderNameInput');
+      const name = inp.value.trim();
+      if (!name) { showToast('Nama folder tidak boleh kosong.', 'error'); return; }
+      const btn = document.getElementById('btnAddFolder');
+      btn.disabled = true;
+      btn.textContent = 'Menambah...';
+      try {
+        const res = await apiPost({ action: 'addFolder', name: name, password: adminPassCache });
+        if (res.success) {
+          inp.value = '';
+          showToast(res.message, 'success');
+          await loadFiles();
+          renderFolderManager();
+        } else {
+          showToast(res.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal menambah folder.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Tambah';
+      }
+    }
+
+    async function saveFolderRename() {
+      const inp = document.getElementById('folderRenameInput');
+      if (!inp || !editingFolderId) return;
+      const newName = inp.value.trim();
+      if (!newName) { showToast('Nama folder tidak boleh kosong.', 'error'); return; }
+      try {
+        const res = await apiPost({ action: 'renameFolder', folderId: editingFolderId, newName: newName, password: adminPassCache });
+        if (res.success) {
+          editingFolderId = null;
+          showToast(res.message, 'success');
+          await loadFiles();
+          renderFolderManager();
+        } else {
+          showToast(res.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal mengubah nama folder.', 'error');
+      }
+    }
+
+    async function deleteFolderById(id) {
+      const meta = folders.find(function(f) { return f.id === id; });
+      if (!meta) return;
+      const count = getFolderCounts()[id] || 0;
+      let force = false;
+      if (count > 0) {
+        if (!confirm('Folder "' + meta.name + '" berisi ' + count + ' dokumen.\nSemua file di dalamnya akan IKUT DIHAPUS (dipindahkan ke Trash Drive).\n\nLanjutkan?')) return;
+        force = true;
+      } else {
+        if (!confirm('Hapus folder "' + meta.name + '"?')) return;
+      }
+      try {
+        const res = await apiPost({ action: 'deleteFolder', folderId: id, force: force, password: adminPassCache });
+        if (res.success) {
+          showToast(res.message, 'success');
+          await loadFiles();
+          renderFolderManager();
+        } else {
+          showToast(res.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal menghapus folder.', 'error');
+      }
+    }
+
+    // ===================== PENGATURAN SITUS =====================
     function openSettingsModal() {
       document.getElementById('setSiteTitle').value = currentSettings.siteTitle;
       document.getElementById('setSiteSubtitle').value = currentSettings.siteSubtitle;
@@ -668,7 +989,6 @@
       const btn = document.getElementById('btnSaveSettings');
       btn.disabled = true;
       btn.textContent = 'Menyimpan...';
-
       try {
         const res = await apiPost({
           action: 'updateSettings',
@@ -689,27 +1009,27 @@
         } else {
           showToast(res.message, 'error');
         }
+      } catch (err) {
+        showToast('Gagal menyimpan pengaturan.', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Pengaturan';
       }
     }
 
+    // ===================== UTILITAS =====================
     function showToast(msg, type) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.className = 'fixed bottom-5 right-5 z-50 max-w-xs px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white animate-fade-up ' +
         (type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800');
       toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3500);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.classList.add('hidden'); }, 3500);
     }
 
     function escapeHtml(str) {
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function escapeJs(str) {
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
   </script>
 </body>
